@@ -2,60 +2,92 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    /* Anchor targets clear the sticky header */
+    scroll-padding-top: 4rem;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-canvas font-sans text-body text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-stretch: 116%;
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  ::selection {
+    @apply bg-accent text-canvas;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-@keyframes gradient {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.animate-gradient {
-  background-size: 200% auto;
-  animation: gradient 8s ease infinite;
-}
-
-@layer utilities {
-  .transition-all {
-    transition-property: all;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+@layer components {
+  .link {
+    @apply font-semibold underline decoration-accent decoration-2 underline-offset-[6px] transition-colors duration-200 hover:text-accent;
+  }
+  .button-dark {
+    @apply inline-flex min-h-12 items-center rounded bg-canvas px-6 font-semibold text-ink transition duration-200 hover:bg-ink hover:text-canvas active:translate-y-px;
   }
 }
 
-::-webkit-scrollbar {
-  width: 10px;
+/* ── Entrance ────────────────────────────────────────────────────────────
+   By default the name and the intro are two ordinary stacked screens. With
+   motion allowed, scripting on and enough height, they share one sticky
+   stage: the name covers the intro until Entrance.jsx zooms through it.
+   Keep this query in step with ENTRANCE in src/lib/gsap.js. */
+.entrance-name {
+  width: min(100%, calc(58svh * var(--name-ratio)));
+}
+.entrance-panel-inner {
+  min-height: 70svh;
 }
 
-::-webkit-scrollbar-track {
-  background: #1f2937; 
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+  .entrance {
+    height: 260vh;
+    height: 260lvh;
+  }
+  .entrance-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+  }
+  .entrance-cover,
+  .entrance-panel {
+    position: absolute;
+    inset: 0;
+  }
+  .entrance-cover {
+    z-index: 2;
+  }
+  .entrance-panel-inner {
+    min-height: 100svh;
+  }
+  /* The canvas has taken over drawing the cover */
+  .entrance[data-live] .entrance-cover {
+    background: none;
+    pointer-events: none;
+  }
+  .entrance[data-live] .entrance-name {
+    visibility: hidden;
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #3B82F6, #9333EA);
-  border-radius: 5px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #2563EB, #7C3AED); 
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #3B82F6 #1f2937;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
